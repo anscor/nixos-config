@@ -57,12 +57,14 @@
   #
   # 关于 npmDepsHash：
   # v0.9.2 / v0.11.1 / v0.12.0 的 tag 自带的 nix/npm-deps.hash 都是过期的（上游 CI
-  # 只监听 main，修正提交进不了 tag）。v0.22.0 起该坑已消失：tag 源码树里的
-  #   nix/npm-deps.hash = sha256-TP0dxMJRO4kQGGS3ky/aKb9EgyWihl100TJr0h5Fcj4=
-  # 与上游修正提交 66f9a18「chore(release): reconcile 0.22.0」的值一致，
-  # 且该提交与 v0.22.0 tag 的 package-lock.json blob sha 同为 e17258db，
-  # 故无需再 .override，直接使用上游默认值。
-  paseoPackage = inputs.paseo.packages."x86_64-linux".default;
+  # 只监听 main，修正提交进不了 tag），因此一直显式 override。v0.22.0 的 tag 自带值
+  # 恰好是正确的：与上游修正提交 66f9a18「chore(release): reconcile 0.22.0」的值一致，
+  # 且该提交与 v0.22.0 tag 的 package-lock.json blob sha 同为 e17258db。
+  # 下面仍按以往版本的做法显式写死该值（与 tag 自带的 nix/npm-deps.hash 相同）：
+  #   sha256-TP0dxMJRO4kQGGS3ky/aKb9EgyWihl100TJr0h5Fcj4=
+  paseoPackage = inputs.paseo.packages."x86_64-linux".default.override {
+    npmDepsHash = "sha256-TP0dxMJRO4kQGGS3ky/aKb9EgyWihl100TJr0h5Fcj4=";
+  };
 in {
   # 供 CI 构建（.#paseo）。
   packages = {
